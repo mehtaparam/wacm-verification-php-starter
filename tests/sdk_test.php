@@ -302,7 +302,7 @@ assertSameValue(true, WacmVerification::isPlaceholderKey('vpub_your_public_key_h
 assertSameValue(true, WacmVerification::isPlaceholderSecret('vsec_your_secret_key_here'), 'detects vsec placeholder');
 assertSameValue(false, WacmVerification::isPlaceholderKey('vpub_test_key_1234567890'), 'accepts non-placeholder vpub key');
 
-// 8. Static checks on api/webhook.php
+// 8. Static checks on api/webhook.php and examples/05_webhook_handler.php
 $webhookSrc = (string) file_get_contents(__DIR__ . '/../api/webhook.php');
 assertSameValue(
     true,
@@ -313,6 +313,25 @@ assertSameValue(
     false,
     strpos($webhookSrc, 'Access-Control-Allow-Origin') !== false,
     'api/webhook.php emits no CORS headers'
+);
+
+$exampleWebhookPath = __DIR__ . '/../examples/05_webhook_handler.php';
+assertSameValue(true, is_file($exampleWebhookPath), 'examples/05_webhook_handler.php exists');
+$exampleWebhookSrc = (string) file_get_contents($exampleWebhookPath);
+assertSameValue(
+    true,
+    strpos($exampleWebhookSrc, 'use Wacm\\Verification\\WacmVerification;') !== false,
+    'examples/05_webhook_handler.php imports Wacm\Verification\WacmVerification'
+);
+assertSameValue(
+    true,
+    strpos($exampleWebhookSrc, 'http_response_code(500)') !== false,
+    'examples/05_webhook_handler.php fails closed with 500 when unconfigured'
+);
+assertSameValue(
+    false,
+    strpos($exampleWebhookSrc, 'Access-Control-Allow-Origin') !== false,
+    'examples/05_webhook_handler.php emits no CORS headers'
 );
 
 // 9. wacm_http_status maps connection errors (0) to 502

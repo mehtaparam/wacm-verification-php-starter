@@ -42,7 +42,8 @@ $client = wacm_client();
 echo $cBold . "Step 1: Testing Connection to WACM (/config)..." . $cReset . "\n";
 $config = $client->getConfig();
 
-if (($config['status'] ?? '') === 'active' || isset($config['channels'])) {
+$configOk = (($config['status'] ?? '') === 'active' || isset($config['channels']));
+if ($configOk) {
     echo " {$cGreen}✓ Connection successful!{$cReset}\n";
     if (!empty($config['profile_name'])) {
         echo "   Profile:         " . $config['profile_name'] . "\n";
@@ -54,15 +55,23 @@ if (($config['status'] ?? '') === 'active' || isset($config['channels'])) {
         echo "   OTP Rules:       {$config['otp']['length']} chars ({$config['otp']['type']}), expires in {$config['otp']['expiry_seconds']}s\n";
     }
 } else {
-    echo " {$cRed}✗ Failed to connect or invalid public key.{$cReset}\n";
+    $errorText = (string) ($config['error'] ?? '');
+    $httpCode = (int) ($config['http_code'] ?? 0);
+    echo " {$cRed}✗ Connection check failed (HTTP {$httpCode}).{$cReset}\n";
     echo "   Response: " . json_encode($config) . "\n";
-    echo "   Please copy config.example.php to config.php and set WACM_PUBLIC_KEY.\n\n";
+    if (stripos($errorText, 'signature') !== false) {
+        echo "   Hint: Public key was accepted, but HMAC signature failed. Check WACM_SECRET_KEY (exact 64 chars after vsec_) and confirm server clock is synced via NTP (max 300s skew).\n\n";
+    } elseif ($httpCode === 0) {
+        echo "   Hint: Network error reaching WACM_BASE_URL. Check outbound HTTPS connectivity, DNS, and firewall rules.\n\n";
+    } else {
+        echo "   Hint: Copy config.example.php to config.php and verify WACM_PUBLIC_KEY (vpub_...).\n\n";
+    }
 }
 
 $options = getopt('', ['phone:', 'email:', 'config-only']);
 if (isset($options['config-only'])) {
     echo "\nFinished config test. Exiting.\n";
-    exit(0);
+    exit($configOk ? 0 : 1);
 }
 
 $identifier = $options['phone'] ?? ($options['email'] ?? null);
