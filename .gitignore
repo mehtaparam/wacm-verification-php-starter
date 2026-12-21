@@ -1,0 +1,31 @@
+# Configuration & Environment secrets
+.env
+.env.local
+.env.*.local
+/config.php
+/config.local.php
+
+# Operating System Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE & Editor files
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+
+# Composer (if ever added)
+/vendor/
+composer.phar
+
+# Logs & Debug
+*.log
+scratch/
